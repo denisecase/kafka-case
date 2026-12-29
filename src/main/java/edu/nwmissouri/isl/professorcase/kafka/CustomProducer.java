@@ -16,14 +16,19 @@ import edu.nwmissouri.isl.professorcase.kafka.util.KafkaSetup;
 import edu.nwmissouri.isl.professorcase.kafka.util.PostSource;
 import edu.nwmissouri.isl.professorcase.kafka.util.RunConfig;
 
+// === DEFINE A CLASS ===
+
 /**
- * Custom Producer: reads recent Bluesky posts and sends them to Kafka.
+ * Custom Producer Class: Reads recent Bluesky posts and sends them to Kafka.
  * Reads properties from src/main/resources/run.properties.
  */
 public class CustomProducer {
 
-    // === Run the program and report any problem clearly ===
+    // === DEFINE CLASS STATIC MAIN METHOD ===
+
+    /** Main function: Entry point of the program */
     public static void main(String[] argv) {
+
         try {
             run();
         } catch (AppException e) {
@@ -36,29 +41,37 @@ public class CustomProducer {
         }
     }
 
+    // === DEFINE CLASS STATIC RUN METHOD ===
+
+    /** Run function: Reads configuration, fetches posts, and sends them to Kafka */
     private static void run() throws Exception {
 
-        // === Create an input stream ===
+        // === Run Step 1. Create an input stream ===
+
         RunConfig run = RunConfig.load();
 
-        // === Read the settings ===
+        // === Run Step 2. Read the settings ===
+
         String topic = run.require("TOPIC");
         String handle = run.require("BLUESKY_HANDLE");
         int delayMs = run.requireNumber("DELAY_MS");
         String servers = run.require("BOOTSTRAP_SERVERS_CONFIG");
         System.out.println("TOPIC = " + topic + ", BLUESKY_HANDLE = " + handle);
 
-        // === Set the producer properties ===
+        // === Run Step 3. Set the producer properties ===
+
         Properties config = new Properties();
         config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, servers);
         config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, run.require("KEY_SERIALIZER_CLASS_CONFIG"));
         config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, run.require("VALUE_SERIALIZER_CLASS_CONFIG"));
         config.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, KafkaSetup.TIMEOUT_MS);
 
-        // === Check Kafka and the topic ===
+        // === Run Step 4. Check Kafka and the topic ===
+
         KafkaSetup.prepareTopic(servers, topic);
 
-        // === Get the posts ===
+        // === Run Step 5. Get the posts ===
+
         PostSource source = new BlueskySource(handle); // change this to use your own source
         List<String> posts = source.fetchPosts();
         System.out.println("Total: " + posts.size());
@@ -67,13 +80,14 @@ public class CustomProducer {
                     + ". Try a different BLUESKY_HANDLE in " + run.file());
         }
 
-        // === Remind the user to start a consumer ===
+        // === Run Step 6. Remind the user to start a consumer ===
         System.out.println("==========================================");
         System.out.println("You must start a consumer to see messages.");
         System.out.println("==========================================");
         System.out.println("\nStarting custom producer..............\n");
 
-        // === Configure the Producer ===
+        // === Run Step 7. Configure the Producer ===
+
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(config)) {
 
             sendPosts(producer, topic, posts, delayMs);
@@ -85,7 +99,18 @@ public class CustomProducer {
         System.out.println("\nDone. Sent " + posts.size() + " posts to topic '" + topic + "'.");
     }
 
-    // === Send each post to the topic ===
+    // === DEFINE CLASS STATIC sendPosts METHOD ===
+
+    /**
+     * Sends each post to the specified Kafka topic with a delay between messages.
+     *
+     * @param producer - the Kafka producer instance to send messages with
+     * @param topic    - the Kafka topic to send messages to
+     * @param posts    - the list of posts to send
+     * @param delayMs  - the delay in milliseconds between sending each post
+     * @throws InterruptedException
+     * @throws ExecutionException
+     */
     static void sendPosts(Producer<String, String> producer, String topic, List<String> posts, int delayMs)
             throws InterruptedException, ExecutionException {
         int i = 1;

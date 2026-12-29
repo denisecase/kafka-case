@@ -12,11 +12,14 @@
 - [VS Code](https://code.visualstudio.com/)
 - [VS Code Extension: Java Extension Pack](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack)
 
-## Prerequisites
+## Prerequisites (Once per computer)
 
-- OpenJDK or JDK (25)
-- Apache Kafka
-- Configure Kafka
+If Windows, read
+[Windows and WSL](https://professional-analytics.github.io/kafka/windows-wsl/)
+and install WSL if not available.
+
+[Install Kafka](https://professional-analytics.github.io/kafka/install-kafka/):
+download and configure Apache Kafka (super-scaleable, streaming message brokering system).
 
 ## Each Work Session
 
