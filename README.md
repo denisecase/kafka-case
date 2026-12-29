@@ -7,11 +7,6 @@
 
 > Stream Bluesky posts through Apache Kafka with a Java producer and consumer.
 
-## Recommended
-
-- Use a custom namespace to avoid naming conflicts with other "CustomProducer" classes.
-- Experiment - the goal is to be comfortable adding external messaging to any Java app.
-
 ## Recommended Tools
 
 - [VS Code](https://code.visualstudio.com/)
@@ -23,97 +18,57 @@
 - Apache Kafka
 - Configure Kafka
 
-## Customize
-
-- Determine your namespace.
-- Follow the Maven standard project directory structure.
-- Use src\main\java for your code (with namespace folders)
-- Use src\main\resources for your properties files.
-- Write your custom Kafka Producer in your namespace.
-- Write your custom Kafka Consumer in your namespace.
-- Add pom.xml
-- Add README.md
-- Add .gitignore
-
-## Compile and Build a Fat Jar File
-
-Open PowerShell as Administrator in the root project folder, compile the code using Maven and create an executable jar file.
-Generated artifacts can be found in the new 'target' folder.
-
-Recommendation: Run this command each time you make code changes.
-
-```PowerShell
-mvn clean compile assembly:single
-```
-
 ## Each Work Session
 
-Follow the same four-terminal workflow used throughout our Kafka projects.
+Follow the [**four-terminal workflow**](https://professional-analytics.github.io/kafka/many-terminals/)
+to create the 4 terminals listed below.
 
-- [Start Kafka](https://professional-analytics.github.io/kafka/start-kafka/): start the broker in its own terminal.
-- [Manage Terminals](https://professional-analytics.github.io/kafka/many-terminals/): open terminals for the broker, topics, producer, and consumer.
-- [Stop Kafka](https://professional-analytics.github.io/kafka/stop-kafka/): shut down the broker cleanly when you finish.
+### Terminal 1 Run Kafka Service (Brokers Messages)
 
-The Kafka commands are the same for Python and Java projects.
-Only the commands used to run our producer and consumer change.
-
-## 1 - Terminal 1 - Start Kafka
-
-Follow [Start Kafka](https://professional-analytics.github.io/kafka/start-kafka/).
-
+Follow [Start Kafka](https://professional-analytics.github.io/kafka/start-kafka/) to start Kafka in Terminal 1 (kafka).
 Verify the output includes `Kafka Server started`.
+**Leave Kafka running** for the entire work session.
 
-Leave Kafka running for the entire work session.
+### Terminal 2 Create Topic (A Place to Share Messages)
 
-## 2 - Terminal 2 - Manage Topics
+Open a second terminal (use a WSL terminal on Windows) e.g. using VS Code menu `Terminal / New Terminal`.
+Use the commands below to:
 
-Open a second terminal (WSL on Windows).
-
-Change to your Kafka installation directory.
+1. Change to your Kafka installation directory.
+2. Create the topic to steam messages on if if it does not already exist. The example command uses the topic name `test`.
+3. List the available topics. Verify your topic (e.g `test`) appears in the list.
 
 ```bash
 cd ~/kafka
-```
 
-Create the topic if it does not already exist.
-
-```bash
 bin/kafka-topics.sh --create --if-not-exists --topic test --bootstrap-server localhost:9092 --partitions 1 --replication-factor 1
-```
 
-List the available topics.
-
-```bash
 bin/kafka-topics.sh --list --bootstrap-server localhost:9092
 ```
 
-Verify `test` appears in the list.
-
-## 3 - Terminal 3 - Start Producer
+### Terminal 3 Run Producer (Sends Messages)
 
 Open a project terminal (PowerShell on Windows) in the root project folder.
+Use the command below to:
 
-Run the Java producer.
+Run the Java producer. Keep the terminal open to keep the producer running.
 
 ```powershell
 java -cp target/kafka-case-1.0-SNAPSHOT-jar-with-dependencies.jar edu.nwmissouri.isl.professorcase.kafka.CustomProducer
 ```
 
-Leave the producer running.
-
-## 4 - Terminal 4 - Start Consumer
+### Terminal 4 Run Consumer (Consumes Messages)
 
 Open another project terminal (PowerShell on Windows) in the root project folder.
+Use the command below to:
 
-Run the Java consumer.
+Run the Java consumer. Keep the terminal open to keep the consumer running.
 
 ```powershell
 java -cp target/kafka-case-1.0-SNAPSHOT-jar-with-dependencies.jar edu.nwmissouri.isl.professorcase.kafka.CustomConsumer
 ```
 
-Leave the consumer running.
-
-## Verify Communications
+### Verify Communications
 
 View the producer and consumer terminals side by side.
 
@@ -121,7 +76,7 @@ View the producer and consumer terminals side by side.
 - Verify the consumer receives messages from the Kafka topic.
 - Observe how the two applications communicate through Kafka.
 
-## Stop Applications and Kafka
+### When Done, Stop Applications and Kafka
 
 When finished:
 
@@ -130,15 +85,30 @@ When finished:
 3. Terminal 2 - Close the topics terminal.
 4. Terminal 1 - Follow [Stop Kafka](https://professional-analytics.github.io/kafka/stop-kafka/) to shut down the broker cleanly.
 
-## Test Communications
-
-Verify messages are output by the Consumer.
-
 ## See also
 
 - Simple examples at <https://github.com/denisecase/kafka-api>
 - <http://cloudurable.com/blog/kafka-tutorial-kafka-producer/index.html>
 
-## Repository
+## Customize
 
-- Source: <https://github.com/denisecase/kafka-case>
+- Choose a unique Java namespace (in the world), e.g. `edu.nwmissouri.isl.professorcase`.
+- Follow the Maven standard project directory structure, e.g. `edu/nwmissouri/isl/professorcase/`.
+- Use `src\main\java` for the code (with namespace folders)
+- Use `src\main\resources` for the properties files.
+- Write a custom Kafka Producer in your namespace.
+- Write a custom Kafka Consumer in your namespace.
+- Add `pom.xml`
+- Add `README.md`
+- Add `.gitignore`
+- Experiment. The goal is to be able to add external messaging to any Java app.
+
+## Compile and Build a Fat Jar File
+
+Open PowerShell as Administrator in the root project folder, compile the code using Maven and create an executable jar file.
+Generated artifacts can be found in the new 'target' folder.
+Recommendation: Run this command after all code changes.
+
+```PowerShell
+mvn clean compile assembly:single
+```
